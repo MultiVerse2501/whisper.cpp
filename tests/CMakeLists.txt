@@ -105,6 +105,18 @@ if (WHISPER_COMMON_FFMPEG)
     set_tests_properties(${TEST_TARGET} PROPERTIES LABELS "tiny;mp3")
 endif()
 
+# OpenCL buffer-type queries must not crash before ggml_backend_dev_init (#3935).
+if (GGML_OPENCL)
+    set(OPENCL_BUFT_TEST test-opencl-buft-init)
+    add_executable(${OPENCL_BUFT_TEST} ${OPENCL_BUFT_TEST}.cpp)
+    target_include_directories(${OPENCL_BUFT_TEST} PRIVATE ../ggml/include)
+    target_link_libraries(${OPENCL_BUFT_TEST} PRIVATE ggml)
+    add_test(NAME ${OPENCL_BUFT_TEST} COMMAND ${OPENCL_BUFT_TEST})
+    set_tests_properties(${OPENCL_BUFT_TEST} PROPERTIES
+        LABELS "opencl"
+        SKIP_RETURN_CODE 77)
+endif()
+
 # UTF-8 helper unit test
 set(UTF8_TEST test-common-utf8)
 add_executable(${UTF8_TEST} ${UTF8_TEST}.cpp)
